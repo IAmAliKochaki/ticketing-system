@@ -14,51 +14,51 @@ erDiagram
 
     DEPARTMENT {
         bigint id PK
-        text name UK
+        varchar name UK
         boolean is_active
     }
     CATEGORY {
         bigint id PK
         bigint department_id FK
-        text name
+        varchar name
         boolean is_active
     }
     USER_ACCOUNT {
         bigint id PK
-        text username UK
-        text password_hash
-        text role
+        varchar username UK
+        varchar password_hash
+        varchar role
         bigint department_id FK "nullable"
         boolean is_active
     }
     TICKET {
         bigint id PK
-        uuid public_id UK
+        char public_id UK "Django UUIDField"
         bigint creator_id FK
         bigint department_id FK
         bigint category_id FK
         bigint assignee_id FK "nullable"
-        text title
+        varchar title
         text description
-        text status
-        timestamptz created_at
-        timestamptz updated_at
+        varchar status
+        datetime created_at
+        datetime updated_at
     }
     TICKET_MESSAGE {
         bigint id PK
         bigint ticket_id FK
         bigint author_id FK
         text body
-        timestamptz created_at
+        datetime created_at
     }
     TICKET_EVENT {
         bigint id PK
         bigint ticket_id FK
         bigint actor_id FK
-        text event_type
-        text from_status "nullable"
-        text to_status "nullable"
+        varchar event_type
+        varchar from_status "nullable"
+        varchar to_status "nullable"
         bigint from_department_id FK "nullable"
         bigint to_department_id FK "nullable"
-        timestamptz created_at
+        datetime created_at
     }
