@@ -1,0 +1,64 @@
+erDiagram
+    DEPARTMENT ||--o{ CATEGORY : routes
+    DEPARTMENT o|--o{ USER_ACCOUNT : includes
+    DEPARTMENT ||--o{ TICKET : handles
+    CATEGORY ||--o{ TICKET : classifies
+    USER_ACCOUNT ||--o{ TICKET : opens
+    USER_ACCOUNT o|--o{ TICKET : owns_assignment
+    TICKET ||--o{ TICKET_MESSAGE : contains
+    USER_ACCOUNT ||--o{ TICKET_MESSAGE : authors
+    TICKET ||--o{ TICKET_EVENT : records
+    USER_ACCOUNT ||--o{ TICKET_EVENT : acts
+    DEPARTMENT o|--o{ TICKET_EVENT : previous_unit
+    DEPARTMENT o|--o{ TICKET_EVENT : next_unit
+
+    DEPARTMENT {
+        bigint id PK
+        text name UK
+        boolean is_active
+    }
+    CATEGORY {
+        bigint id PK
+        bigint department_id FK
+        text name
+        boolean is_active
+    }
+    USER_ACCOUNT {
+        bigint id PK
+        text username UK
+        text password_hash
+        text role
+        bigint department_id FK "nullable"
+        boolean is_active
+    }
+    TICKET {
+        bigint id PK
+        uuid public_id UK
+        bigint creator_id FK
+        bigint department_id FK
+        bigint category_id FK
+        bigint assignee_id FK "nullable"
+        text title
+        text description
+        text status
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    TICKET_MESSAGE {
+        bigint id PK
+        bigint ticket_id FK
+        bigint author_id FK
+        text body
+        timestamptz created_at
+    }
+    TICKET_EVENT {
+        bigint id PK
+        bigint ticket_id FK
+        bigint actor_id FK
+        text event_type
+        text from_status "nullable"
+        text to_status "nullable"
+        bigint from_department_id FK "nullable"
+        bigint to_department_id FK "nullable"
+        timestamptz created_at
+    }

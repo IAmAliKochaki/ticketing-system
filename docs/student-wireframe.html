@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>راهیار | نمونه طراحی مسیر دانشجو</title>
+<style>
+:root{color-scheme:light;--ink:#172b30;--muted:#4e6469;--brand:#086154;--edge:#cad8d5;--paper:#f0f5f3;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.65 Tahoma,Arial,sans-serif}
+header{background:#123833;color:white;padding:1rem max(1.25rem,calc((100vw - 68rem)/2));display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+header strong{font-size:1.35rem}
+nav{display:flex;flex-wrap:wrap;gap:.35rem 1rem}
+nav a{color:white;text-underline-offset:.25rem}
+main{width:min(100% - 2rem,68rem);margin:2rem auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem;align-items:start}
+section{padding:1.4rem;background:var(--white);border:1px solid var(--edge);border-radius:1rem;scroll-margin-top:1rem}
+h1,h2,p{margin:0 0 .75rem}
+h1,h2{font-size:1.35rem;line-height:1.4}
+p,small,dt{color:var(--muted)}
+label{display:block;font-weight:bold;margin-top:.85rem}
+input,select,textarea{display:block;width:100%;margin:.3rem 0;padding:.65rem .75rem;border:1px solid #879e99;border-radius:.5rem;background:white;color:var(--ink);font:inherit}
+textarea{min-height:6rem;resize:vertical}
+.action{display:inline-block;margin-top:.85rem;padding:.55rem .95rem;border-radius:.5rem;background:var(--brand);color:white;text-decoration:none}
+a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #ae5600;outline-offset:3px}
+.ticket{display:block;margin-top:1rem;padding:1rem;border:1px solid var(--edge);border-radius:.7rem;color:var(--ink);text-decoration:none}
+.ticket:hover,.ticket:focus-visible{border-color:var(--brand)}
+.ticket small{display:block;margin-top:.4rem}
+.status{background:#dbefe8;color:#104439;border-radius:1rem;padding:.2rem .65rem;font-size:.85rem;display:inline-block}
+dl{display:grid;grid-template-columns:auto 1fr;gap:.55rem 1rem;margin:1rem 0}
+dd{margin:0}
+.notice{background:#e5f3e9;border-right:3px solid var(--brand);padding:.6rem .8rem;margin:0 0 .9rem}
+details{border-top:1px solid var(--edge);margin-top:1.2rem;padding-top:.7rem}
+summary{cursor:pointer;color:var(--muted)}
+details p{margin:.65rem 0 0}
+@media(max-width:46rem){main{grid-template-columns:1fr;margin:1rem auto}section{padding:1rem}}
+</style>
+<header>
+  <strong>راهیار</strong>
+  <nav aria-label="صفحات نمونه">
+    <a href="#login">ورود</a><a href="#tickets">تیکت‌های من</a><a href="#create">ثبت تیکت</a><a href="#detail">جزئیات</a>
+  </nav>
+</header>
+<main>
+  <section id="login" aria-labelledby="login-title">
+    <h1 id="login-title">ورود به راهیار</h1>
+    <p>با حساب آزمایشی ارائه‌شده وارد شوید.</p>
+    <label for="username">شناسهٔ کاربری</label><input id="username" placeholder="شناسهٔ آزمایشی" dir="ltr">
+    <label for="password">رمز عبور</label><input id="password" type="password" dir="ltr">
+    <a class="action" href="#tickets">ادامه به تیکت‌های من</a>
+    <details><summary>نمونهٔ وضعیت خطا و انتظار</summary><p>شناسه یا رمز عبور درست نیست. دوباره تلاش کنید.</p><p>در حال بررسی اطلاعات ورود…</p></details>
+  </section>
+  <section id="tickets" aria-labelledby="tickets-title">
+    <h2 id="tickets-title">تیکت‌های من</h2>
+    <p>درخواست‌های ثبت‌شده و آخرین وضعیت آن‌ها</p>
+    <a class="action" href="#create">ثبت تیکت جدید</a>
+    <a class="ticket" href="#detail">
+      <strong>خطا هنگام رزرو غذا</strong><small>خدمات تغذیه · امروز</small><span class="status">ثبت‌شده</span>
+    </a>
+    <details><summary>نمونهٔ حالت خالی و خطای بارگیری</summary><p>هنوز تیکتی ثبت نکرده‌اید. با ثبت تیکت جدید شروع کنید.</p><p>فهرست بارگیری نشد. دوباره تلاش کنید.</p></details>
+  </section>
+  <section id="create" aria-labelledby="create-title">
+    <h2 id="create-title">ثبت تیکت</h2>
+    <label for="category">دسته‌بندی</label>
+    <select id="category"><option value="">انتخاب دسته</option><option>آموزش</option><option>خدمات تغذیه</option><option>سایر</option></select>
+    <label for="title">عنوان</label><input id="title" maxlength="150" aria-describedby="title-limit" placeholder="مثلاً خطا هنگام رزرو غذا">
+    <small id="title-limit">حداکثر ۱۵۰ نویسه</small>
+    <label for="description">شرح درخواست</label><textarea id="description" maxlength="5000" aria-describedby="description-limit" placeholder="چه مشکلی پیش آمد و در کدام مرحله؟"></textarea>
+    <small id="description-limit">حداکثر ۵۰۰۰ نویسه</small><br>
+    <a class="action" href="#detail">مشاهدهٔ نتیجهٔ نمونه</a>
+    <details><summary>نمونهٔ خطای فیلد و وضعیت ارسال</summary><p>یک دسته‌بندی انتخاب کنید.</p><p>در حال ثبت تیکت…</p></details>
+  </section>
+  <section id="detail" aria-labelledby="detail-title">
+    <p class="notice">نمونهٔ پیام موفقیت: تیکت شما ثبت شد.</p>
+    <h2 id="detail-title">خطا هنگام رزرو غذا</h2>
+    <dl><dt>وضعیت</dt><dd><span class="status">ثبت‌شده</span></dd><dt>شناسهٔ پیگیری</dt><dd><bdi dir="ltr">9bdcf991-15cf-4bb3-9bc5-362eab19598d</bdi></dd><dt>دسته‌بندی</dt><dd>خدمات تغذیه</dd><dt>زمان ثبت</dt><dd>امروز، ساعت ۱۰:۴۵</dd></dl>
+    <p>پس از انتخاب وعده، صفحهٔ تأیید رزرو نمایش داده نشد.</p>
+    <a class="action" href="#tickets">بازگشت به تیکت‌های من</a>
+    <details><summary>نمونهٔ حالت تیکت ناموجود</summary><p>تیکت در دسترس نیست.</p></details>
+  </section>
+</main>
+</html>
