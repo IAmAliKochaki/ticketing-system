@@ -13,31 +13,31 @@ erDiagram
     DEPARTMENT o|--o{ TICKET_EVENT : next_unit
 
     DEPARTMENT {
-        bigint id PK
+        int id PK
         varchar name UK
         boolean is_active
     }
     CATEGORY {
-        bigint id PK
-        bigint department_id FK
+        int id PK
+        int department_id FK
         varchar name
         boolean is_active
     }
     USER_ACCOUNT {
-        bigint id PK
+        int id PK
         varchar username UK
         varchar password_hash
         varchar role
-        bigint department_id FK "nullable"
+        int department_id FK "nullable"
         boolean is_active
     }
     TICKET {
-        bigint id PK
+        int id PK
         char public_id UK "UUID string, 36 characters"
-        bigint creator_id FK
-        bigint department_id FK
-        bigint category_id FK
-        bigint assignee_id FK "nullable"
+        int creator_id FK
+        int department_id FK
+        int category_id FK
+        int assignee_id FK "nullable"
         varchar title
         text description
         varchar status
@@ -45,20 +45,20 @@ erDiagram
         datetime updated_at
     }
     TICKET_MESSAGE {
-        bigint id PK
-        bigint ticket_id FK
-        bigint author_id FK
+        int id PK
+        int ticket_id FK
+        int author_id FK
         text body
         datetime created_at
     }
     TICKET_EVENT {
-        bigint id PK
-        bigint ticket_id FK
-        bigint actor_id FK
+        int id PK
+        int ticket_id FK
+        int actor_id FK
         varchar event_type
         varchar from_status "nullable"
         varchar to_status "nullable"
-        bigint from_department_id FK "nullable"
-        bigint to_department_id FK "nullable"
+        int from_department_id FK "nullable"
+        int to_department_id FK "nullable"
         datetime created_at
     }

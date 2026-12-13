@@ -1,0 +1,14 @@
+:root {
+  font: 1rem/1.65 Tahoma, Arial, sans-serif;
+  color: #172b30;
+  background: #f0f5f3;
+}
+body { margin: 0; }
+main {
+  max-inline-size: 38rem;
+  margin: clamp(2rem, 12vh, 7rem) auto;
+  padding: clamp(1.25rem, 5vw, 2.5rem);
+  background: white;
+  border-block-start: .35rem solid #086154;
+}
+h1 { margin-block-start: 0; color: #086154; }

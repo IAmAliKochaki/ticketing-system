@@ -1,0 +1,84 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum Role {
+  STUDENT
+  SUPPORT_AGENT
+  ADMIN
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  WAITING_FOR_STUDENT
+  RESOLVED
+  CLOSED
+}
+
+model Account {
+  id           Int         @id @default(autoincrement())
+  username     String      @unique @db.VarChar(150)
+  passwordHash String      @map("password_hash") @db.VarChar(255)
+  role         Role
+  isActive     Boolean     @default(true) @map("is_active")
+  departmentId Int?        @map("department_id")
+  department   Department? @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  tickets      Ticket[]    @relation("TicketCreator")
+  assignments  Ticket[]    @relation("TicketAssignee")
+
+  @@index([departmentId])
+  @@map("accounts")
+}
+
+model Department {
+  id         Int        @id @default(autoincrement())
+  name       String     @unique @db.VarChar(150)
+  isActive   Boolean    @default(true) @map("is_active")
+  accounts   Account[]
+  categories Category[]
+  tickets    Ticket[]
+
+  @@map("departments")
+}
+
+model Category {
+  id           Int        @id @default(autoincrement())
+  name         String     @db.VarChar(150)
+  isActive     Boolean    @default(true) @map("is_active")
+  departmentId Int        @map("department_id")
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  tickets      Ticket[]
+
+  @@unique([departmentId, name])
+  @@map("categories")
+}
+
+model Ticket {
+  id           Int          @id @default(autoincrement())
+  publicId     String       @unique @default(uuid()) @map("public_id") @db.Char(36)
+  creatorId    Int          @map("creator_id")
+  creator      Account      @relation("TicketCreator", fields: [creatorId], references: [id], onDelete: Restrict)
+  departmentId Int          @map("department_id")
+  department   Department   @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  categoryId   Int          @map("category_id")
+  category     Category     @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  assigneeId   Int?         @map("assignee_id")
+  assignee     Account?     @relation("TicketAssignee", fields: [assigneeId], references: [id], onDelete: Restrict)
+  title        String       @db.VarChar(150)
+  description  String       @db.Text
+  status       TicketStatus @default(OPEN)
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
+
+  @@index([creatorId, updatedAt(sort: Desc), id(sort: Desc)])
+  @@index([departmentId, status, updatedAt(sort: Desc), id(sort: Desc)])
+  @@index([categoryId])
+  @@index([assigneeId])
+  @@map("tickets")
+}
