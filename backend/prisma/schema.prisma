@@ -82,3 +82,12 @@ model Ticket {
   @@index([assigneeId])
   @@map("tickets")
 }
+
+model LoginSession {
+  id        String   @id @db.VarChar(128)
+  data      String   @db.Text
+  expiresAt DateTime @map("expires_at")
+
+  @@index([expiresAt])
+  @@map("login_sessions")
+}
