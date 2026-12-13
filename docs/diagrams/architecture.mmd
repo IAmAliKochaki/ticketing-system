@@ -1,0 +1,9 @@
+flowchart LR
+    USER[Student / Support agent / Admin] --> UI[React + TypeScript]
+    UI -->|HTTPS JSON| API[Express Router + Zod]
+    API --> MW[Session / CSRF / Authorization]
+    MW --> SERVICE[Accounts / Departments / Tickets]
+    SERVICE --> PRISMA[Prisma Client]
+    PRISMA --> DB[(MySQL 8)]
+    MW --> STORE[MySQL session store]
+    STORE --> DB

@@ -33,7 +33,7 @@ erDiagram
     }
     TICKET {
         bigint id PK
-        char public_id UK "Django UUIDField"
+        char public_id UK "UUID string, 36 characters"
         bigint creator_id FK
         bigint department_id FK
         bigint category_id FK

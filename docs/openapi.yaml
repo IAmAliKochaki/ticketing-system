@@ -1,0 +1,343 @@
+openapi: 3.1.0
+info:
+  title: RahYar Student Ticket API
+  version: 0.1.0
+  description: Design contract for the sprint 2 student workflow.
+servers:
+- url: /api/v1
+security:
+- SessionCookie: []
+paths:
+  /auth/csrf/:
+    get:
+      operationId: getCsrf
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Csrf'
+      security: []
+  /auth/login/:
+    post:
+      operationId: login
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginInput'
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/CsrfToken'
+  /auth/logout/:
+    post:
+      operationId: logout
+      responses:
+        '204':
+          description: Success
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+      parameters:
+      - $ref: '#/components/parameters/CsrfToken'
+  /auth/me/:
+    get:
+      operationId: getAccount
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '401':
+          $ref: '#/components/responses/Error401'
+  /categories/:
+    get:
+      operationId: listCategories
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+        '401':
+          $ref: '#/components/responses/Error401'
+  /tickets/:
+    get:
+      operationId: listTickets
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketPage'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+      parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+    post:
+      operationId: createTicket
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketDetail'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketInput'
+      parameters:
+      - $ref: '#/components/parameters/CsrfToken'
+  /tickets/{public_id}/:
+    parameters:
+    - name: public_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    get:
+      operationId: getTicket
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketDetail'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+components:
+  securitySchemes:
+    SessionCookie:
+      type: apiKey
+      in: cookie
+      name: rahyar.sid
+  parameters:
+    CsrfToken:
+      name: X-CSRF-Token
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 1
+  responses:
+    Error400:
+      description: Invalid request or inactive category
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error401:
+      description: Missing session or invalid credentials
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error403:
+      description: Invalid CSRF token or insufficient role
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error404:
+      description: Ticket missing or outside the visible scope
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Csrf:
+      type: object
+      required:
+      - csrf_token
+      properties:
+        csrf_token:
+          type: string
+    LoginInput:
+      type: object
+      required:
+      - username
+      - password
+      properties:
+        username:
+          type: string
+          minLength: 1
+        password:
+          type: string
+          minLength: 1
+          writeOnly: true
+    Account:
+      type: object
+      required:
+      - id
+      - username
+      - role
+      - department_id
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        username:
+          type: string
+        role:
+          type: string
+          enum:
+          - STUDENT
+          - SUPPORT_AGENT
+          - ADMIN
+        department_id:
+          type:
+          - integer
+          - 'null'
+    Category:
+      type: object
+      required:
+      - id
+      - name
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+    TicketInput:
+      type: object
+      required:
+      - title
+      - description
+      - category_id
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 150
+        description:
+          type: string
+          minLength: 1
+          maxLength: 5000
+        category_id:
+          type: integer
+          minimum: 1
+      additionalProperties: false
+    TicketSummary:
+      type: object
+      required:
+      - public_id
+      - title
+      - status
+      - category
+      - created_at
+      - updated_at
+      properties:
+        public_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        status:
+          type: string
+          enum:
+          - OPEN
+          - IN_PROGRESS
+          - WAITING_FOR_STUDENT
+          - RESOLVED
+          - CLOSED
+        category:
+          $ref: '#/components/schemas/Category'
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    TicketDetail:
+      allOf:
+      - $ref: '#/components/schemas/TicketSummary'
+      - type: object
+        required:
+        - description
+        properties:
+          description:
+            type: string
+    TicketPage:
+      type: object
+      required:
+      - items
+      - page
+      - page_size
+      - total
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TicketSummary'
+        page:
+          type: integer
+          minimum: 1
+        page_size:
+          type: integer
+          const: 20
+        total:
+          type: integer
+          minimum: 0
+    Error:
+      type: object
+      required:
+      - code
+      - detail
+      properties:
+        code:
+          type: string
+        detail:
+          type: string
+        fields:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string

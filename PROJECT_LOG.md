@@ -33,7 +33,7 @@
 | H | H1–H5 | آزمون، بازبینی، CI، استقرار آزمایشی و ارائه |
 | I | جدول خروجی‌ها | فهرست مستندات و نمودارها |
 | J | J1–J2 | استفاده از Skillها و تعریف تسک |
-| K | کاتالوگ، K1 و K2 | منابع اصلی، تکمیلی و نگاشت Django |
+| K | کاتالوگ، K1 و K2 | منابع اصلی، تکمیلی و مستندات بک‌اند Node.js |
 | L | چک‌لیست | تبدیل مراحل به وظایف قابل پیگیری |
 
 ## تطبیق دامنه و تحویل
@@ -63,7 +63,7 @@
 ### موارد لازم برای شروع مسیر محلی
 
 - **A1/A4 — دامنه و قواعد مسیر اول.** ورود با حساب دمو، تیکت متعلق به دانشجو، دستهٔ فعال با واحد نمونه و وضعیت آغازین مشخص مبنای پیشنهادی‌اند. معیار پذیرش حداقلی شامل ثبت موفق، رد ورودی نامعتبر و دسترسی‌نداشتن دانشجوی دیگر است.
-- **B1/C2 — محیط اجرا و MySQL.** Python 3.12.3، Node 22.23.1، npm 10.9.8 و کلاینت MySQL 8.0.46 موجودند. سرور محلی روی سوکت به درخواست پاسخ داد و حساب بدون رمز را رد کرد. حساب توسعه و پایگاه تست اختصاصی هنگام Scaffold تعریف و اتصال با Django بررسی می‌شود.
+- **B1/C2 — محیط اجرا و MySQL.** Python 3.12.3، Node 22.23.1، npm 10.9.8 و کلاینت MySQL 8.0.46 موجودند. سرور محلی روی سوکت به درخواست پاسخ داد و حساب بدون رمز را رد کرد. حساب توسعه و پایگاه تست اختصاصی هنگام Scaffold تعریف و اتصال با Prisma بررسی می‌شود.
 - **B2–B5 — طراحی حداقلی برای Slice.** به‌ترتیب معماری، طرح RTL ورود و ثبت و مشاهده، مدل حساب/واحد/دسته/تیکت، و قرارداد API را مشخص کنید. مدل کاربر و سیاست نشست و CSRF قبل از نخستین migration و اتصال فرانت تعیین شوند.
 - **C1 — همکاری و تحویل.** Git محلی آماده است. مخزن مشترک، دسترسی هم‌تیمی و استاد، برد وظایف و تاریخ رسمی تحویل اسپرینت دوم هنوز مشخص نیستند. این موارد می‌توانند هم‌زمان با آماده‌سازی محلی پیگیری شوند.
 - **D — معیار خروج.** از clone تمیز بتوان MySQL و دادهٔ دمو را آماده کرد، وارد شد، تیکت ثبت کرد و پس از refresh همان داده را دید. تست خودکار و نتیجهٔ واقعی آن ثبت شود.
@@ -82,7 +82,7 @@
 |---|---|
 | A | `requirements`، `deliver-acceptance-criteria` |
 | B | `software-architecture`، `uml-and-software-architecture-visualization`، `figma-use`، `api-design-principles`، `openapi-spec-generation`، `caching-strategies`، `security-threat-model` |
-| C/D | `git-workflow`، `django-best-practices`، `database-migrations`، `react-hook-form`، `tanstack-query-development`، `pytest`، `playwright-best-practices` |
+| C/D | `git-workflow`، `backend-engineering`، `database-migrations`، `react-hook-form`، `tanstack-query-development`، `qa-methodology`، `playwright-best-practices` |
 | E/H | `technical-documentation`، `qa-methodology`، `github-actions-templates` در صورت راه‌اندازی CI |
 
 ارجاع‌های S02 و S04 رودمپ به `project-planning` و `mastery-of-mermaid` در این پروژه با برد و معیارهای پذیرش، و مهارت موجود نمودار معماری پوشش داده می‌شوند. هر دو مهارت هشدارخورده خارج از فهرست اجرای پروژه‌اند. Skill تازه‌ای برای شروع Slice لازم شناسایی نشد.
@@ -100,3 +100,9 @@ A1/A4 برای محدوده و قواعد مسیر اول، سپس B1–B6 بر�
 ## تصمیم B1/B4 | انتخاب MySQL
 
 به درخواست کاربر، MySQL جایگزین انتخاب قبلی شد. بخش Database & Caching در صفحهٔ ۲ راهنمای اسپرینت دوم MySQL را مجاز می‌داند و پروپوزال نیز آن را یکی از دو گزینهٔ پیشنهادی آورده است. رودمپ، ERD و سند طراحی داده برای MySQL 8، InnoDB و mysqlclient به‌روزرسانی شدند. در زمان تغییر هنوز مدل، migration یا دادهٔ پروژه وجود نداشت. آزمون اتصال با حساب اختصاصی پروژه و اجرای migration در C3 باقی است.
+
+## تصمیم B1/B2/B4/B5 | بک‌اند Node.js و Express
+
+به درخواست کاربر، پشتهٔ بک‌اند به Node.js 22، Express 5 و TypeScript strict تغییر کرد. Prisma ORM 7 و Prisma Migrate روی MySQL 8 انتخاب شدند. قرارداد REST با OpenAPI 3.1، اعتبارسنجی با Zod، نشست سروری با express-session، آزمون API با Vitest و Supertest و مدیریت پایه با صفحات محدود React طراحی می‌شود. رودمپ، مدل داده و طراحی UI با این انتخاب تطبیق داده شدند. نسخه‌های دقیق وابستگی در Scaffold قفل می‌شوند.
+
+[سند پشته](docs/technology-stack.md)، [معماری Express و Prisma](docs/architecture.md)، [نمودار معماری](docs/diagrams/architecture.mmd) و [قرارداد OpenAPI مسیر دانشجو](docs/openapi.yaml) به مخزن اضافه شدند. YAML، ارجاع‌های داخلی و شناسهٔ یکتای هشت عملیات بررسی شدند. این قرارداد طراحی است و Scaffold، نصب وابستگی‌ها، migration و آزمون HTTP هنوز در مراحل C و D باقی‌اند.
