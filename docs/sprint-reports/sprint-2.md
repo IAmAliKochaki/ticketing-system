@@ -8,7 +8,7 @@
 | نمودار معماری | [معماری](../architecture.md) و [SVG معماری](../diagrams/architecture.svg) و [منبع نمودار](../diagrams/architecture.mmd) |
 | طرح UI/UX | [وایرفریم فارسی](../student-wireframe.html) و [مسیر کاربر](../ui-ux.md). [فایل ویرایش‌پذیر Figma](https://www.figma.com/design/DaVLAhXEEvw6MzHz5RmZzS?node-id=0-1) با چهار نمای دسکتاپ و چهار نمای موبایل. |
 | ساختار پروژه | [نقشهٔ پوشه‌ها و ماژول‌ها](../project-structure.md) |
-| طراحی پایگاه داده | [طراحی داده](../database-design.md)، [SVG مدل دامنه](../diagrams/erd.svg)، [منبع ERD](../diagrams/erd.mmd) و [migrationها](../../backend/prisma/migrations/) |
+| طراحی پایگاه داده | [طراحی داده](../database-design.md)، [ERD قابل‌ویرایش Draw.io](../diagrams/erd.drawio) و [migrationها](../../backend/prisma/migrations/) |
 | مستند API | [راهنما](../api.md)، [OpenAPI](../openapi.yaml) و Swagger UI در `/api/docs/` |
 | راهبرد Cache | [سیاست تازگی داده](../caching-strategy.md) |
 | کد منبع | [Backend](../../backend/) و [Frontend](../../frontend/) |
