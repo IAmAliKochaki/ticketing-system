@@ -40,7 +40,7 @@ npm run dev:web
 
 در رابط، پس از ورود «ثبت تیکت» را بزنید و دستهٔ آزمایشی، عنوان و شرح را وارد کنید. صفحهٔ جزئیات شناسهٔ پیگیری را نشان می‌دهد. با بارگذاری دوباره، جزئیات از MySQL خوانده می‌شود.
 
-[معماری](docs/architecture.md) · [قرارداد API](docs/api.md) · [وایرفریم](docs/student-wireframe.html) · [لاگ پروژه](PROJECT_LOG.md)
+[معماری](docs/architecture.md) · [قرارداد API](docs/api.md) · [طرح Figma](https://www.figma.com/design/DaVLAhXEEvw6MzHz5RmZzS?node-id=0-1) · [وایرفریم مرورگری](docs/student-wireframe.html) · [لاگ پروژه](PROJECT_LOG.md)
 
 ## آزمون مرورگری
 
