@@ -5,10 +5,10 @@
 | خروجی راهنمای درس | شاهد یا وضعیت |
 |---|---|
 | انتخاب فناوری | [پشته و دلیل انتخاب](../technology-stack.md) |
-| نمودار معماری | [معماری](../architecture.md) و [منبع نمودار](../diagrams/architecture.mmd) |
+| نمودار معماری | [معماری](../architecture.md) و [SVG معماری](../diagrams/architecture.svg) و [منبع نمودار](../diagrams/architecture.mmd) |
 | طرح UI/UX | [وایرفریم فارسی](../student-wireframe.html) و [مسیر کاربر](../ui-ux.md). [فایل ویرایش‌پذیر Figma](https://www.figma.com/design/DaVLAhXEEvw6MzHz5RmZzS?node-id=0-1) با چهار نمای دسکتاپ و چهار نمای موبایل. |
 | ساختار پروژه | [نقشهٔ پوشه‌ها و ماژول‌ها](../project-structure.md) |
-| طراحی پایگاه داده | [طراحی داده](../database-design.md)، [منبع ERD](../diagrams/erd.mmd) و [migrationها](../../backend/prisma/migrations/) |
+| طراحی پایگاه داده | [طراحی داده](../database-design.md)، [SVG مدل دامنه](../diagrams/erd.svg)، [منبع ERD](../diagrams/erd.mmd) و [migrationها](../../backend/prisma/migrations/) |
 | مستند API | [راهنما](../api.md) و [OpenAPI](../openapi.yaml) |
 | راهبرد Cache | [سیاست تازگی داده](../caching-strategy.md) |
 | کد منبع | [Backend](../../backend/) و [Frontend](../../frontend/) |
@@ -29,4 +29,8 @@
 
 ## موارد باز تحویل
 
-بازبینی انسانی طرح، خروجی تصویری نمودارها، ساخت مخزن و برد مشترک و بازتولید اجرا از clone تمیز روی سیستم هم‌تیمی هنوز باز هستند. تأیید استاد و موعد تحویل در این مخزن ثبت نشده‌اند.
+بازبینی انسانی طرح، ساخت مخزن و برد مشترک و بازتولید اجرا از clone تمیز روی سیستم هم‌تیمی هنوز باز هستند. تأیید استاد و موعد تحویل در این مخزن ثبت نشده‌اند.
+
+## بازتولید از clone تمیز
+
+روی همان سیستم توسعه، نسخهٔ `ac79d00` در پوشهٔ موقت clone شد. با Node.js 22.23.1 و MySQL 8.0.46 موقت و خالی، `npm ci`، build هر دو بخش، هر دو migration، seed، چهار آزمون HTTP و دو اجرای Playwright در دسکتاپ و نمای Pixel 7 موفق بودند. وضعیت Git نسخهٔ آزمایشی پس از آزمون تمیز بود. این بررسی هنوز روی دستگاه هم‌تیمی تکرار نشده است.
