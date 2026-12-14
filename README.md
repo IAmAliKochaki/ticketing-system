@@ -34,13 +34,13 @@ npm run dev:api
 npm run dev:web
 ```
 
-رابط توسعه روی `http://127.0.0.1:5173` است. با `demo-student` یا `demo-student-2` و رمز زمان seed وارد شوید. Vite مسیر `/api` را به Express روی `127.0.0.1:3000` می‌فرستد. `GET /api/v1/health/` وضعیت فرایند API را گزارش می‌دهد.
+رابط توسعه روی `http://127.0.0.1:5173` است. با `demo-student` یا `demo-student-2` و رمز زمان seed وارد شوید. Vite مسیر `/api` را به Express روی `127.0.0.1:3000` می‌فرستد. `GET /api/v1/health/` وضعیت فرایند API را گزارش می‌دهد. مستند تعاملی محلی در `http://127.0.0.1:5173/api/docs/` نمایش داده می‌شود.
 
 برای آزمون یکپارچهٔ نشست و ثبت تیکت، پایگاه موقت جداگانه را migrate و seed کنید. سپس `npm test` را با `RAHYAR_TEST_DATABASE_URL` و `RAHYAR_TEST_DEMO_PASSWORD` اجرا کنید.
 
 در رابط، پس از ورود «ثبت تیکت» را بزنید و دستهٔ آزمایشی، عنوان و شرح را وارد کنید. صفحهٔ جزئیات شناسهٔ پیگیری را نشان می‌دهد. با بارگذاری دوباره، جزئیات از MySQL خوانده می‌شود.
 
-[معماری](docs/architecture.md) · [قرارداد API](docs/api.md) · [طرح Figma](https://www.figma.com/design/DaVLAhXEEvw6MzHz5RmZzS?node-id=0-1) · [وایرفریم مرورگری](docs/student-wireframe.html) · [لاگ پروژه](PROJECT_LOG.md)
+[معماری](docs/architecture.md) · [قرارداد API](docs/api.md) · [طرح Figma](https://www.figma.com/design/DaVLAhXEEvw6MzHz5RmZzS?node-id=0-1) · [وایرفریم مرورگری](docs/student-wireframe.html) · [لاگ پروژه](PROJECT_LOG.md) · [برد و سناریوی تحویل اسپرینت دوم](docs/sprint-reports/handoff.md)
 
 ## آزمون مرورگری
 

@@ -48,3 +48,9 @@ test("a student creates and reloads a ticket that another student cannot access"
   expect((await lookup).status()).toBe(404);
   await expect(page.getByRole("alert")).toHaveText("تیکت در دسترس نیست.");
 });
+
+test("Swagger UI renders the published ticket API through the development proxy", async ({ page }) => {
+  await page.goto("/api/docs/");
+  await expect(page.getByRole("heading", { name: "RahYar Student Ticket API" })).toBeVisible();
+  await expect(page.getByText("/tickets/", { exact: true }).first()).toBeVisible();
+});
