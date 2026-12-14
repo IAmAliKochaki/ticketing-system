@@ -4,3 +4,5 @@ dist/
 .env.*
 !.env.example
 backend/src/generated/
+playwright-report/
+test-results/
