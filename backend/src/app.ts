@@ -1,5 +1,7 @@
-import express, { type ErrorRequestHandler } from "express";
-import { authRouter, type AuthOptions } from "./auth.js";
+import express, { Router, type ErrorRequestHandler } from "express";
+import { authRouter, sessionMiddleware, type AuthOptions } from "./auth.js";
+
+import { ticketRouter } from "./tickets.js";
 
 export function createApp(auth?: AuthOptions) {
   const app = express();
@@ -11,7 +13,15 @@ export function createApp(auth?: AuthOptions) {
 
   if (auth) {
     if (auth.secure) app.set("trust proxy", "loopback");
-    app.use("/api/v1/auth", express.json({ limit: "16kb" }), authRouter(auth));
+    const api = Router();
+    api.use((_request, response, next) => {
+      response.set("Cache-Control", "private, no-store");
+      next();
+    });
+    api.use(express.json({ limit: "64kb" }), sessionMiddleware(auth));
+    api.use("/auth", authRouter(auth));
+    api.use(ticketRouter(auth.db));
+    app.use("/api/v1", api);
   }
 
   app.use("/api", (_request, response) => {

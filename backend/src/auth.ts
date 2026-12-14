@@ -54,24 +54,29 @@ function publicAccount(account: { id: number; username: string; role: string; de
   return { id: account.id, username: account.username, role: account.role, department_id: account.departmentId };
 }
 
-export function authRouter(options: AuthOptions) {
-  const router = Router();
-  const { db, secure, secret, dummyPasswordHash } = options;
-  const cookie = { httpOnly: true, sameSite: "lax" as const, secure, path: "/" };
+function sessionCookie(secure: boolean) {
+  return { httpOnly: true, sameSite: "lax" as const, secure, path: "/" };
+}
 
-  router.use(session({
+export function sessionMiddleware({ db, secure, secret }: AuthOptions) {
+  return session({
     name: cookieName,
     secret,
     store: new MySqlSessionStore(db),
     resave: false,
     saveUninitialized: false,
-    cookie: { ...cookie, maxAge: sessionLifetime },
-  }));
-
-  router.use((_req, res, next) => {
-    res.set("Cache-Control", "private, no-store");
-    next();
+    cookie: { ...sessionCookie(secure), maxAge: sessionLifetime },
   });
+}
+
+export async function activeAccount(db: PrismaClient, req: Request) {
+  const id = req.session.accountId;
+  return id ? db.account.findFirst({ where: { id, isActive: true }, select: accountFields }) : null;
+}
+
+export function authRouter({ db, secure, dummyPasswordHash }: AuthOptions) {
+  const router = Router();
+  const cookie = sessionCookie(secure);
 
   router.get("/csrf/", (req, res) => {
     req.session.csrfToken ??= randomBytes(32).toString("hex");
@@ -101,7 +106,7 @@ export function authRouter(options: AuthOptions) {
 
   router.get("/me/", async (req, res) => {
     const id = req.session.accountId;
-    const account = id ? await db.account.findUnique({ where: { id }, select: accountFields }) : null;
+    const account = await activeAccount(db, req);
 
     if (!account?.isActive) {
       if (id) {

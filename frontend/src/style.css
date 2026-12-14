@@ -19,3 +19,15 @@ button { justify-self: start; margin-block-start: .5rem; background: #086154; co
 button:disabled { opacity: .7; }
 :focus-visible { outline: 3px solid #ae5600; outline-offset: 3px; }
 .error { color: #912421; }
+.tickets { border-block-start: 1px solid #cad8d5; margin-block-start: 1.5rem; padding-block-start: 1rem; }
+.tickets nav { display: flex; flex-wrap: wrap; gap: .75rem; }
+.tickets a { color: #086154; }
+.tickets > a { margin-inline-end: 1rem; }
+.ticket-list { padding: 0; list-style: none; }
+.ticket-list li { padding: .65rem 0; border-block-end: 1px solid #cad8d5; }
+.ticket-list small { display: block; }
+select, textarea { font: inherit; border: 1px solid #718c83; border-radius: .35rem; padding: .5rem; }
+textarea { resize: vertical; }
+.description { white-space: pre-wrap; overflow-wrap: anywhere; }
+dt { font-weight: bold; }
+dd { margin-inline-start: 0; margin-block-end: .6rem; overflow-wrap: anywhere; }

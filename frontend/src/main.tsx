@@ -1,15 +1,10 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
+import { csrfToken } from "./api";
+import { StudentTickets } from "./student-tickets";
 import "./style.css";
 
 type Account = { username: string; role: string };
-
-async function csrfToken() {
-  const response = await fetch("/api/v1/auth/csrf/");
-  if (!response.ok) throw new Error("دریافت اطلاعات نشست ممکن نشد.");
-  const { csrf_token }: { csrf_token: string } = await response.json();
-  return csrf_token;
-}
 
 function App() {
   const [account, setAccount] = useState<Account | null>(null);
@@ -68,6 +63,7 @@ function App() {
       });
       if (!response.ok && response.status !== 401) throw new Error("خروج انجام نشد. دوباره تلاش کنید.");
       setAccount(null);
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "خروج انجام نشد.");
     } finally {
@@ -83,6 +79,7 @@ function App() {
         <>
           <p>با حساب <bdi>{account.username}</bdi> وارد شده‌اید.</p>
           <button type="button" disabled={busy} onClick={() => void logout()}>{busy ? "در حال خروج…" : "خروج"}</button>
+          {account.role === "STUDENT" && <StudentTickets key={account.username} />}
         </>
       ) : (
         <form onSubmit={(event) => void login(event)}>
