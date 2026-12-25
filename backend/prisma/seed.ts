@@ -23,6 +23,21 @@ try {
       create: { departmentId: department.id, name: "ثبت‌نام آزمایشی" },
       update: {},
     });
+    const second = await tx.department.upsert({
+      where: { name: "فناوری آزمایشی" }, create: { name: "فناوری آزمایشی" }, update: {},
+    });
+    await tx.category.upsert({
+      where: { departmentId_name: { departmentId: second.id, name: "شبکه آزمایشی" } },
+      create: { departmentId: second.id, name: "شبکه آزمایشی" }, update: {},
+    });
+    for (const [username, role, departmentId] of [
+      ["demo-agent", "SUPPORT_AGENT", department.id],
+      ["demo-agent-2", "SUPPORT_AGENT", department.id],
+      ["demo-it", "SUPPORT_AGENT", second.id],
+      ["demo-admin", "ADMIN", null],
+    ] as const) {
+      await tx.account.upsert({ where: { username }, create: { username, role, departmentId, passwordHash }, update: {} });
+    }
     for (const username of ["demo-student", "demo-student-2"]) {
       await tx.account.upsert({
         where: { username },

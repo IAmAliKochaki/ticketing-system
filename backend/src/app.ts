@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url";
 import swaggerUi from "swagger-ui-express";
 import express, { Router, type ErrorRequestHandler } from "express";
 import { authRouter, sessionMiddleware, type AuthOptions } from "./auth.js";
+import { workflowRouter } from "./workflow.js";
 import { ticketRouter } from "./tickets.js";
 
 const openApiPath = fileURLToPath(new URL("../../docs/openapi.yaml", import.meta.url));
@@ -29,9 +30,10 @@ export function createApp(auth?: AuthOptions) {
       response.set("Cache-Control", "private, no-store");
       next();
     });
-    api.use(express.json({ limit: "64kb" }), sessionMiddleware(auth));
+    api.use(express.json({ limit: "3mb" }), sessionMiddleware(auth));
     api.use("/auth", authRouter(auth));
     api.use(ticketRouter(auth.db));
+    api.use("/workflow", workflowRouter(auth.db));
     app.use("/api/v1", api);
   }
 

@@ -10,10 +10,16 @@ const ticketInput = z.strictObject({
   category_id: z.number().int().min(1).max(2_147_483_647),
   title: z.string().trim().min(1).max(150),
   description: z.string().trim().min(1).max(5000),
+  priority: z.enum(["NORMAL", "HIGH", "LOW"]).default("NORMAL"),
+  attachment: z.strictObject({
+    name: z.string().min(1).max(150).regex(/^[^\\/\x00-\x1f]+$/),
+    type: z.enum(["application/pdf", "image/png", "image/jpeg"]),
+    data: z.string().max(2796204).regex(/^[A-Za-z0-9+/]+={0,2}$/),
+  }).optional(),
 });
 const pageInput = z.string().regex(/^[1-9]\d{0,7}$/).default("1").transform(Number);
 const ticketSelect = {
-  publicId: true, title: true, status: true, createdAt: true, updatedAt: true,
+  publicId: true, title: true, status: true, priority: true, attachmentName: true, createdAt: true, updatedAt: true,
   category: { select: { id: true, name: true } },
 } satisfies Prisma.TicketSelect;
 
@@ -24,6 +30,8 @@ function summary(ticket: TicketSummary) {
     public_id: ticket.publicId,
     title: ticket.title,
     status: ticket.status,
+    priority: ticket.priority,
+    attachment_name: ticket.attachmentName,
     created_at: ticket.createdAt,
     updated_at: ticket.updatedAt,
     category: ticket.category,
@@ -96,22 +104,35 @@ export function ticketRouter(db: PrismaClient) {
       });
       return;
     }
-    const { category_id, title, description } = input.data;
+    const { category_id, title, description, priority, attachment } = input.data;
+    const bytes = attachment ? Buffer.from(attachment.data, "base64") : undefined;
+    if (attachment && bytes) {
+      const signature = attachment.type === "application/pdf" ? "255044462d" :
+        attachment.type === "image/png" ? "89504e470d0a1a0a" : "ffd8ff";
+      if (bytes.length > 2097152 || bytes.length < 8 || !bytes.subarray(0, signature.length / 2).equals(Buffer.from(signature, "hex"))
+        || bytes.toString("base64") !== attachment.data) {
+        res.status(400).json({ code: "invalid_attachment", detail: "پیوست معتبر نیست." });
+        return;
+      }
+    }
     const ticket = await db.$transaction(async (tx) => {
       const category = await tx.category.findFirst({
         where: { id: category_id, ...categoryVisible },
         select: { id: true, departmentId: true },
       });
       if (!category) return null;
-      return tx.ticket.create({
+      const created = await tx.ticket.create({
         data: {
-          title, description,
+          title, description, priority,
+          ...(attachment && bytes && { attachmentName: attachment.name, attachmentType: attachment.type, attachmentData: bytes }),
           creatorId: res.locals.studentId as number,
           categoryId: category.id,
           departmentId: category.departmentId,
         },
-        select: { ...ticketSelect, description: true },
+        select: { ...ticketSelect, id: true, description: true },
       });
+      await tx.ticketEvent.create({ data: { ticketId: created.id, actorId: res.locals.studentId as number, kind: "created", newStatus: "OPEN" } });
+      return created;
     });
     if (!ticket) {
       res.status(400).json({
