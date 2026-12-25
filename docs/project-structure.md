@@ -13,3 +13,5 @@
 | `package.json` و `package-lock.json` | مدیریت workspaceها و نسخهٔ وابستگی‌ها |
 
 [راهنمای اجرا](../README.md) · [معماری](architecture.md)
+
+در اسپرینت سوم، `backend/src/workflow.ts` مسیرهای گردش، تاریخچه، پیوست و کاتالوگ مدیر و `frontend/src/workspace.tsx` صف، گفتگو و پنل مدیریت را فراهم می کنند. آزمون های جدید در `backend/src/workflow.test.ts` و `e2e/workflow.spec.ts` قرار دارند.

@@ -1,0 +1,12 @@
+stateDiagram-v2
+    [*] --> OPEN: Student creates
+    OPEN --> IN_PROGRESS: Agent claims
+    IN_PROGRESS --> WAITING_FOR_STUDENT: Assignee requests information
+    WAITING_FOR_STUDENT --> IN_PROGRESS: Owner sends message
+    IN_PROGRESS --> RESOLVED: Assignee resolves
+    RESOLVED --> IN_PROGRESS: Owner reopens
+    RESOLVED --> CLOSED: Owner closes
+    IN_PROGRESS --> OPEN: Admin reassigns
+    WAITING_FOR_STUDENT --> OPEN: Admin reassigns
+    OPEN --> OPEN: Admin reassigns to another department
+    CLOSED --> [*]

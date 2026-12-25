@@ -1,0 +1,19 @@
+digraph ERD { graph [rankdir=LR, bgcolor="white", nodesep=.35]; node [shape=box, style="rounded,filled",fillcolor="#f0f5f3",color="#086154",fontname="Arial"]; edge [color="#086154",fontname="Arial",fontsize=10];
+DEPARTMENTS [label="DEPARTMENTS\lint id PK\lvarchar name UK\lboolean is_active\l"];
+ACCOUNTS [label="ACCOUNTS\lint id PK\lvarchar username UK\lvarchar password_hash\lstring role\lint department_id FK\lboolean is_active\l"];
+CATEGORIES [label="CATEGORIES\lint id PK\lvarchar name\lint department_id FK\lboolean is_active\l"];
+TICKETS [label="TICKETS\lint id PK\lchar public_id UK\lint creator_id FK\lint department_id FK\lint category_id FK\lint assignee_id FK\lvarchar title\ltext description\lstring status\lstring priority\lvarchar attachment_name\lvarchar attachment_type\lblob attachment_data\ldatetime created_at\ldatetime updated_at\l"];
+TICKET_MESSAGES [label="TICKET_MESSAGES\lint id PK\lint ticket_id FK\lint author_id FK\ltext body\ldatetime created_at\l"];
+TICKET_EVENTS [label="TICKET_EVENTS\lint id PK\lint ticket_id FK\lint actor_id FK\lvarchar kind\lvarchar old_status\lvarchar new_status\lint old_department_id\lint new_department_id\ldatetime created_at\l"];
+LOGIN_SESSIONS [label="LOGIN_SESSIONS\lstring id PK\ltext data\ldatetime expires_at\l"];
+DEPARTMENTS -> ACCOUNTS [label="employs"];
+DEPARTMENTS -> CATEGORIES [label="contains"];
+DEPARTMENTS -> TICKETS [label="handles"];
+ACCOUNTS -> TICKETS [label="creates"];
+ACCOUNTS -> TICKETS [label="assigned"];
+CATEGORIES -> TICKETS [label="classifies"];
+TICKETS -> TICKET_MESSAGES [label="contains"];
+ACCOUNTS -> TICKET_MESSAGES [label="authors"];
+TICKETS -> TICKET_EVENTS [label="records"];
+ACCOUNTS -> TICKET_EVENTS [label="acts"];
+}

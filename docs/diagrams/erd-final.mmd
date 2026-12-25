@@ -1,0 +1,70 @@
+erDiagram
+  DEPARTMENTS o|--o{ ACCOUNTS : employs
+  DEPARTMENTS ||--o{ CATEGORIES : contains
+  DEPARTMENTS ||--o{ TICKETS : handles
+  ACCOUNTS ||--o{ TICKETS : creates
+  ACCOUNTS o|--o{ TICKETS : assigned
+  CATEGORIES ||--o{ TICKETS : classifies
+  TICKETS ||--o{ TICKET_MESSAGES : contains
+  ACCOUNTS ||--o{ TICKET_MESSAGES : authors
+  TICKETS ||--o{ TICKET_EVENTS : records
+  ACCOUNTS ||--o{ TICKET_EVENTS : acts
+  DEPARTMENTS {
+    int id PK
+    varchar name UK
+    boolean is_active
+  }
+  ACCOUNTS {
+    int id PK
+    varchar username UK
+    varchar password_hash
+    string role
+    int department_id FK
+    boolean is_active
+  }
+  CATEGORIES {
+    int id PK
+    varchar name
+    int department_id FK
+    boolean is_active
+  }
+  TICKETS {
+    int id PK
+    char public_id UK
+    int creator_id FK
+    int department_id FK
+    int category_id FK
+    int assignee_id FK
+    varchar title
+    text description
+    string status
+    string priority
+    varchar attachment_name
+    varchar attachment_type
+    blob attachment_data
+    datetime created_at
+    datetime updated_at
+  }
+  TICKET_MESSAGES {
+    int id PK
+    int ticket_id FK
+    int author_id FK
+    text body
+    datetime created_at
+  }
+  TICKET_EVENTS {
+    int id PK
+    int ticket_id FK
+    int actor_id FK
+    varchar kind
+    varchar old_status
+    varchar new_status
+    int old_department_id
+    int new_department_id
+    datetime created_at
+  }
+  LOGIN_SESSIONS {
+    string id PK
+    text data
+    datetime expires_at
+  }

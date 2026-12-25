@@ -47,3 +47,18 @@ npm run dev:web
 مرورگر Chromium را یک بار با `npx playwright install chromium --only-shell` نصب کنید. برای آزمون، یک پایگاه **جدا و قابل دورریختن** بسازید و migration و seed را روی همان پایگاه اجرا کنید. آزمون در هر اندازهٔ صفحه یک تیکت نمونه ایجاد می‌کند.
 
 `RAHYAR_TEST_DATABASE_URL` را روی نشانی همان پایگاه، `RAHYAR_TEST_DEMO_PASSWORD` را روی رمز زمان seed و `RAHYAR_TEST_SESSION_SECRET` را روی یک راز تصادفی دست‌کم ۳۲ نویسه‌ای تنظیم کنید. از ریشهٔ مخزن `npm run test:e2e` را اجرا کنید. این فرمان سرورهای آزمون را روی پورت‌های محلی ۳۰۱۸ و ۵۱۷۸ بالا می‌آورد.
+
+## اسپرینت سوم
+
+پس از migration و seed، حساب های demo-agent، demo-agent-2، demo-it و demo-admin نیز با رمز DEMO_PASSWORD ساخته می شوند. حساب های موجود هنگام seed دوباره رمزگذاری نمی شوند. برای دموی چرخه، با دانشجو تیکت بسازید، با کارشناس واحد وارد شوید و تیکت را بپذیرید. سپس درخواست اطلاعات، پاسخ دانشجو، اعلام حل و بستن را امتحان کنید. مدیر می تواند تیکت فعال را به واحد دیگر ارجاع دهد.
+
+پیوست اختیاری تا ۲ مگابایت با قالب PDF، PNG و JPEG پشتیبانی می شود. دانلود به نشست مجاز نیاز دارد. نقش ها، اولویت و وضعیت در سرور کنترل می شوند.
+
+[گزارش اسپرینت سوم](docs/sprint-reports/sprint-3.md) · [گزارش آزمون](docs/test-report.md) · [طرح فیگما](https://www.figma.com/design/DaVLAhXEEvw6MzHz5RmZzS?node-id=0-1)
+
+## مستندات نسخه نهایی
+
+- [طرح تکمیلی رابط](docs/workflow-wireframe.html)
+- [ERD نهایی قابل ویرایش](docs/diagrams/erd-final.drawio) و [نمای SVG](docs/diagrams/erd-final.svg)
+- [گردش وضعیت](docs/diagrams/workflow.mmd) و [توالی پذیرش](docs/diagrams/claim-sequence.mmd)
+- [ماتریس تحویل و برنامه راه اندازی](docs/sprint-reports/final-checklist.md)

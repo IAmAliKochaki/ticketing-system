@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { Workspace } from "./workspace";
 import { csrfToken } from "./api";
 
 type Category = { id: number; name: string };
@@ -77,6 +78,8 @@ export function StudentTickets() {
     return () => controller.abort();
   }, [route, attempt]);
 
+  if (route.startsWith("#work/")) return <Workspace account={{ username: "", role: "STUDENT" }} />;
+
   return (
     <section className="tickets">
       <nav aria-label="تیکت‌ها">
@@ -116,6 +119,7 @@ export function StudentTickets() {
             <dt>زمان ثبت</dt><dd>{dateLabel(view.ticket.created_at)}</dd>
           </dl>
           <p className="description">{view.ticket.description}</p>
+          <a href={`#work/${view.ticket.public_id}`}>گفتگو و تاریخچه</a>
         </>
       )}
     </section>
@@ -135,6 +139,20 @@ function TicketForm({ categories, onCreated }: { categories: Category[]; onCreat
     setError("");
     setFields({});
     try {
+      const file = values.get("attachment");
+      let attachment;
+      if (file instanceof File && file.size > 0) {
+        if (file.size > 2097152 || !["application/pdf", "image/png", "image/jpeg"].includes(file.type)) {
+          throw new Error("پیوست باید PDF، PNG یا JPEG و حداکثر ۲ مگابایت باشد.");
+        }
+        const data = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result).split(",")[1]);
+          reader.onerror = () => reject(new Error("خواندن پیوست انجام نشد."));
+          reader.readAsDataURL(file);
+        });
+        attachment = { name: file.name, type: file.type, data };
+      }
       const response = await fetch("/api/v1/tickets/", {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-CSRF-Token": await csrfToken() },
@@ -142,6 +160,7 @@ function TicketForm({ categories, onCreated }: { categories: Category[]; onCreat
           category_id: Number(values.get("category")),
           title: values.get("title"),
           description: values.get("description"),
+          priority: values.get("priority") || "NORMAL", attachment,
         }),
       });
       if (!response.ok) {
@@ -176,6 +195,12 @@ function TicketForm({ categories, onCreated }: { categories: Category[]; onCreat
         <label htmlFor="ticket-description">شرح درخواست</label>
         <textarea id="ticket-description" name="description" rows={5} maxLength={5000} required aria-invalid={Boolean(fields.description)} aria-describedby={fields.description ? "description-error" : undefined} />
         {fields.description && <span id="description-error" className="error">{fields.description.join(" ")}</span>}
+        <label htmlFor="priority">اولویت</label>
+        <select id="priority" name="priority" defaultValue="NORMAL">
+          <option value="LOW">کم</option><option value="NORMAL">عادی</option><option value="HIGH">زیاد</option>
+        </select>
+        <label htmlFor="attachment">پیوست اختیاری</label>
+        <input id="attachment" name="attachment" type="file" accept=".pdf,.png,.jpg,.jpeg" />
         {error && <p role="alert" className="error">{error}</p>}
         <button disabled={busy || categories.length === 0}>{busy ? "در حال ثبت…" : "ثبت تیکت"}</button>
       </form>

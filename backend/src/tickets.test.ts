@@ -78,6 +78,7 @@ test("students can register and read their own tickets, with active categories a
     const otherList = await other.agent.get("/api/v1/tickets/").expect(200);
     assert.ok(!otherList.body.items.some((ticket: { public_id: string }) => ticket.public_id === stored.publicId));
   } finally {
+    await db.ticketEvent.deleteMany({ where: { ticket: { title } } });
     await db.ticket.deleteMany({ where: { title } });
     if (inactiveCategoryId) await db.category.deleteMany({ where: { id: inactiveCategoryId } });
     await db.$disconnect();
