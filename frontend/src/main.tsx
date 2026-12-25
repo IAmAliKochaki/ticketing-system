@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import { csrfToken } from "./api";
+import { Workspace } from "./workspace";
 import { StudentTickets } from "./student-tickets";
 import "./style.css";
 
@@ -80,6 +81,7 @@ function App() {
           <p>با حساب <bdi>{account.username}</bdi> وارد شده‌اید.</p>
           <button type="button" disabled={busy} onClick={() => void logout()}>{busy ? "در حال خروج…" : "خروج"}</button>
           {account.role === "STUDENT" && <StudentTickets key={account.username} />}
+          {account.role !== "STUDENT" && <Workspace key={account.username} account={account} />}
         </>
       ) : (
         <form onSubmit={(event) => void login(event)}>

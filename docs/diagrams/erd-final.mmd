@@ -1,0 +1,27 @@
+erDiagram
+  DEPARTMENTS ||--o{ ACCOUNTS : employs
+  DEPARTMENTS ||--o{ CATEGORIES : contains
+  DEPARTMENTS ||--o{ TICKETS : handles
+  ACCOUNTS ||--o{ TICKETS : creates
+  ACCOUNTS o|--o{ TICKETS : assigned
+  CATEGORIES ||--o{ TICKETS : classifies
+  TICKETS ||--o{ TICKET_MESSAGES : contains
+  ACCOUNTS ||--o{ TICKET_MESSAGES : authors
+  TICKETS ||--o{ TICKET_EVENTS : records
+  ACCOUNTS ||--o{ TICKET_EVENTS : acts
+  TICKETS {
+    int id PK
+    string public_id UK
+    int creator_id FK
+    int department_id FK
+    int category_id FK
+    int assignee_id FK
+    string status
+    string priority
+    blob attachment_data
+  }
+  LOGIN_SESSIONS {
+    string id PK
+    text data
+    datetime expires_at
+  }

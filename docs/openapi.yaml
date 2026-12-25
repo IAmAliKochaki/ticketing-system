@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: RahYar Student Ticket API
   version: 0.1.0
-  description: Design contract for the sprint 2 student workflow.
+  description: RahYar student and ticket workflow API for sprint 3.
 servers:
 - url: /api/v1
 security:
@@ -156,6 +156,198 @@ paths:
           $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
+  /workflow/tickets/:
+    get:
+      description: List tickets in the current account scope
+      responses:
+        '200':
+          description: Page of tickets
+        '401':
+          description: Authentication required
+      parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+      - name: status
+        in: query
+        schema: &id004
+          type: string
+          enum:
+          - OPEN
+          - IN_PROGRESS
+          - WAITING_FOR_STUDENT
+          - RESOLVED
+          - CLOSED
+      - name: priority
+        in: query
+        schema: &id005
+          type: string
+          enum: &id003
+          - LOW
+          - NORMAL
+          - HIGH
+      - name: q
+        in: query
+        schema:
+          type: string
+  /workflow/tickets/{id}/:
+    parameters: &id001
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    get:
+      description: Ticket detail, messages and events
+      responses:
+        '200':
+          description: Ticket
+        '401':
+          description: Authentication required
+        '403':
+          description: Permission or CSRF denied
+        '404':
+          description: Ticket unavailable
+        '409':
+          description: State conflict
+        '400':
+          description: Invalid input
+  /workflow/tickets/{id}/attachment/:
+    parameters: *id001
+    get:
+      description: Download authorized attachment
+      responses:
+        '200':
+          description: Attachment
+        '401':
+          description: Authentication required
+        '403':
+          description: Permission or CSRF denied
+        '404':
+          description: Ticket unavailable
+        '409':
+          description: State conflict
+        '400':
+          description: Invalid input
+  /workflow/tickets/{id}/actions/:
+    parameters: *id001
+    post:
+      description: Apply a permitted workflow action atomically
+      responses:
+        '200':
+          description: Updated
+        '401':
+          description: Authentication required
+        '403':
+          description: Permission or CSRF denied
+        '404':
+          description: Ticket unavailable
+        '409':
+          description: State conflict
+        '400':
+          description: Invalid input
+      parameters:
+      - &id002
+        $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - action
+              properties:
+                action:
+                  type: string
+                  enum:
+                  - claim
+                  - wait
+                  - resolve
+                  - close
+                  - reopen
+                  - assign
+                  - message
+                body:
+                  type: string
+                  maxLength: 5000
+                department_id:
+                  type: integer
+                  minimum: 1
+              additionalProperties: false
+  /workflow/admin/catalog/:
+    get:
+      description: Admin catalog
+      responses:
+        '200':
+          description: Accounts, departments and categories
+        '401':
+          description: Authentication required
+        '403':
+          description: Permission or CSRF denied
+        '404':
+          description: Ticket unavailable
+        '409':
+          description: State conflict
+        '400':
+          description: Invalid input
+    post:
+      description: Create or update a catalog entry as admin
+      responses:
+        '200':
+          description: Saved
+        '401':
+          description: Authentication required
+        '403':
+          description: Permission or CSRF denied
+        '404':
+          description: Ticket unavailable
+        '409':
+          description: State conflict
+        '400':
+          description: Invalid input
+      parameters:
+      - *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - kind
+              - active
+              properties:
+                kind:
+                  type: string
+                  enum:
+                  - account
+                  - department
+                  - category
+                id:
+                  type: integer
+                name:
+                  type: string
+                username:
+                  type: string
+                role:
+                  type: string
+                  enum:
+                  - STUDENT
+                  - SUPPORT_AGENT
+                  - ADMIN
+                department_id:
+                  type:
+                  - integer
+                  - 'null'
+                active:
+                  type: boolean
+                password:
+                  type: string
+                  minLength: 12
 components:
   securitySchemes:
     SessionCookie:
@@ -268,6 +460,31 @@ components:
         category_id:
           type: integer
           minimum: 1
+        priority:
+          type: string
+          enum: *id003
+          default: NORMAL
+        attachment:
+          type: object
+          required:
+          - name
+          - type
+          - data
+          additionalProperties: false
+          properties:
+            name:
+              type: string
+              maxLength: 150
+            type:
+              type: string
+              enum:
+              - application/pdf
+              - image/png
+              - image/jpeg
+            data:
+              type: string
+              contentEncoding: base64
+              description: Maximum decoded size 2 MiB
       additionalProperties: false
     TicketSummary:
       type: object
@@ -284,14 +501,7 @@ components:
           format: uuid
         title:
           type: string
-        status:
-          type: string
-          enum:
-          - OPEN
-          - IN_PROGRESS
-          - WAITING_FOR_STUDENT
-          - RESOLVED
-          - CLOSED
+        status: *id004
         category:
           $ref: '#/components/schemas/Category'
         created_at:
@@ -300,6 +510,11 @@ components:
         updated_at:
           type: string
           format: date-time
+        priority: *id005
+        attachment_name:
+          type:
+          - string
+          - 'null'
     TicketDetail:
       allOf:
       - $ref: '#/components/schemas/TicketSummary'
