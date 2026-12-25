@@ -31,3 +31,15 @@ textarea { resize: vertical; }
 .description { white-space: pre-wrap; overflow-wrap: anywhere; }
 dt { font-weight: bold; }
 dd { margin-inline-start: 0; margin-block-end: .6rem; overflow-wrap: anywhere; }
+
+/* Shared responsive form and workflow surfaces */
+main { box-sizing: border-box; width: min(94%, 52rem); margin-block: clamp(1rem, 5vh, 3rem); border-radius: .65rem; box-shadow: 0 3px 20px #173a3020; }
+form label { display: grid; gap: .3rem; }
+input, select, textarea { box-sizing: border-box; max-width: 100%; min-width: 0; }
+.tickets > label { display: grid; gap: .25rem; margin-block: .7rem; }
+.tickets article { overflow-wrap: anywhere; }
+.tickets article > button, .tickets > button { margin-inline-end: .5rem; }
+.success { color: #086154; background: #e6f4ec; padding: .6rem; border-radius: .35rem; }
+.tickets article h3 { border-block-start: 1px solid #cad8d5; padding-block-start: .7rem; }
+button:not(:disabled) { cursor: pointer; }
+@media (max-width: 480px) { main { padding: 1rem; } .tickets nav { gap: .5rem; } }

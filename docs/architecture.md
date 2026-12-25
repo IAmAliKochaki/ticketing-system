@@ -7,3 +7,5 @@ React در توسعه از طریق proxy در Vite به API وصل می‌شو�
 [پشته و ابزارها](technology-stack.md) · [طراحی داده](database-design.md)
 
 [منبع قابل ویرایش Mermaid](diagrams/architecture.mmd)
+
+در نسخه نهایی، Router گردش تیکت، قفل ردیف MySQL، عملیات پیام و رویداد و ارجاع را مدیریت می کند. [نمودار وضعیت تیکت](diagrams/workflow.mmd) و [نمودار توالی پذیرش همزمان](diagrams/claim-sequence.mmd) مکمل نمودار معماری هستند. ساختار معماری یکپارچه حفظ شده است.

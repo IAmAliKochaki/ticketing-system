@@ -8,7 +8,7 @@ type Ticket = {
   category: { name: string }; messages: { id: number; body: string; author: { role: string } }[];
   events: { id: number; kind: string; newStatus: string | null }[];
 };
-type ListItem = Pick<Ticket, "publicId" | "title" | "status" | "category">;
+type ListItem = Pick<Ticket, "publicId" | "title" | "status" | "category" | "priority" | "department">;
 type Department = { id: number; name: string; isActive: boolean };
 type Category = Department & { departmentId: number };
 type User = { id: number; username: string; role: string; departmentId: number | null; isActive: boolean };
@@ -45,6 +45,11 @@ export function Workspace({ account }: { account: Account }) {
   const [ticket, setTicket] = useState<Ticket>();
   const [catalog, setCatalog] = useState<Catalog>();
   const [filter, setFilter] = useState("");
+  const [priority, setPriority] = useState("");
+  const [query, setQuery] = useState("");
+  const [success, setSuccess] = useState("");
+  const [kind, setKind] = useState("department");
+  const [editId, setEditId] = useState("");
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -63,12 +68,15 @@ export function Workspace({ account }: { account: Account }) {
         if (id) {
           const result = await read<Ticket>(`tickets/${id}/`);
           if (current) setTicket(result);
+          if (admin) { const data = await read<Catalog>("admin/catalog/"); if (current) setCatalog(data); }
         } else if (admin && route === "#admin") {
           const result = await read<Catalog>("admin/catalog/");
           if (current) setCatalog(result);
         } else {
           const params = new URLSearchParams({ page: String(page) });
           if (filter) params.set("status", filter);
+          if (priority) params.set("priority", priority);
+          if (query.trim()) params.set("q", query.trim());
           const result = await read<{ items: ListItem[]; total: number }>(`tickets/?${params}`);
           if (current) { setList(result.items); setTotal(result.total); }
         }
@@ -77,12 +85,12 @@ export function Workspace({ account }: { account: Account }) {
     }
     void load();
     return () => { current = false; };
-  }, [route, id, revision, filter, page, admin]);
+  }, [route, id, revision, filter, priority, query, page, admin]);
 
   async function submit(path: string, data: unknown) {
     if (busy) return;
-    setBusy(true); setError("");
-    try { await write(path, data); refresh(v => v + 1); return true; }
+    setBusy(true); setError(""); setSuccess("");
+    try { await write(path, data); setSuccess("عملیات با موفقیت انجام شد."); refresh(v => v + 1); return true; }
     catch (reason) { setError(reason instanceof Error ? reason.message : "خطا"); return false; }
     finally { setBusy(false); }
   }
@@ -116,8 +124,9 @@ export function Workspace({ account }: { account: Account }) {
     if (id) void submit(`tickets/${id}/actions/`, { action: value });
   }
   return <section className="tickets">
-    <nav><a href="#work">صف تیکت ها</a>{admin && <a href="#admin">مدیریت سامانه</a>}
+    <nav>{account.role !== "STUDENT" && <a href="#work">صف تیکت ها</a>}{admin && <a href="#admin">مدیریت سامانه</a>}
       {account.role === "STUDENT" && <a href="#tickets">تیکت های من</a>}</nav>
+    {success && <p role="status" className="success">{success}</p>}
     {error && <p role="alert" className="error">{error}</p>}
     {loading && <p role="status">در حال دریافت اطلاعات…</p>}
     {!loading && ticket && <article>
@@ -138,26 +147,26 @@ export function Workspace({ account }: { account: Account }) {
           event.preventDefault();
           const department_id = Number(new FormData(event.currentTarget).get("department"));
           void submit(`tickets/${id}/actions/`, { action: "assign", department_id });
-        }}><label>شناسه واحد مقصد<input name="department" type="number" min="1" required /></label>
+        }}><label>واحد مقصد<select name="department" required defaultValue=""><option value="">انتخاب واحد</option>{catalog?.departments.filter(d => d.isActive && d.id !== ticket.department.id).map(d => <option key={d.id} value={d.id}>{d.name}</option>)}</select></label>
           <button disabled={busy}>ارجاع</button></form>}
       <h3>گفتگو</h3>
       {ticket.messages.map(m => <p key={m.id}>{m.author.role} · {m.body}</p>)}
-      {!admin && !["CLOSED","RESOLVED"].includes(ticket.status) &&
+      {(account.role === "STUDENT" || (account.role === "SUPPORT_AGENT" && ticket.assigneeId === account.id)) && !["CLOSED","RESOLVED"].includes(ticket.status) &&
         <form onSubmit={message}><label>پیام<textarea name="body" required maxLength={5000} /></label>
           <button disabled={busy}>ارسال پیام</button></form>}
       <h3>تاریخچه</h3>
       {ticket.events.map(e => <p key={e.id}>{actions[e.kind] ?? e.kind} · {labels[e.newStatus ?? ""]}</p>)}
     </article>}
-    {!loading && catalog && <section>
+    {!loading && catalog && !id && <section>
       <h2>مدیریت سامانه</h2>
       <form onSubmit={saveCatalog}>
-        <label>نوع رکورد<select name="kind"><option value="department">واحد</option><option value="category">دسته</option><option value="account">حساب</option></select></label>
-        <label>شناسه برای ویرایش (خالی برای ایجاد)<input name="id" type="number" min="1" /></label>
-        <label>نام یا شناسه کاربری<input name="name" required maxLength={150} /></label>
-        <label>واحد<select name="department"><option value="">بدون واحد</option>{catalog.departments.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}</select></label>
-        <label>نقش<select name="role"><option value="STUDENT">دانشجو</option><option value="SUPPORT_AGENT">کارشناس</option><option value="ADMIN">مدیر</option></select></label>
-        <label>رمز حساب جدید<input name="password" type="password" minLength={12} autoComplete="new-password" /></label>
-        <label><input name="active" type="checkbox" defaultChecked /> فعال</label>
+        <label>نوع رکورد<select name="kind" value={kind} onChange={e => { setKind(e.target.value); setEditId(""); }}><option value="department">واحد</option><option value="category">دسته</option><option value="account">حساب</option></select></label>
+        <label>رکورد<select name="id" value={editId} onChange={e => setEditId(e.target.value)}><option value="">ایجاد جدید</option>{(kind === "department" ? catalog.departments : kind === "category" ? catalog.categories : catalog.accounts).map(d => <option key={d.id} value={d.id}>{"name" in d ? d.name : d.username}</option>)}</select></label>
+        <label>نام یا شناسه کاربری<input key={kind+editId} name="name" required maxLength={150} defaultValue={kind === "account" ? catalog.accounts.find(d => String(d.id) === editId)?.username : (kind === "category" ? catalog.categories : catalog.departments).find(d => String(d.id) === editId)?.name} /></label>
+        {kind !== "department" && <label>واحد<select key={kind+editId} name="department" defaultValue={(kind === "account" ? catalog.accounts : catalog.categories).find(d => String(d.id) === editId)?.departmentId ?? ""}><option value="">بدون واحد</option>{catalog.departments.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}</select></label>}
+        {kind === "account" && <><label>نقش<select key={editId} name="role" defaultValue={catalog.accounts.find(d => String(d.id) === editId)?.role ?? "STUDENT"}><option value="STUDENT">دانشجو</option><option value="SUPPORT_AGENT">کارشناس</option><option value="ADMIN">مدیر</option></select></label>
+        <label>رمز حساب جدید<input name="password" type="password" minLength={12} autoComplete="new-password" required={!editId} /></label></>}
+        <label><input name="active" type="checkbox" key={kind+editId} defaultChecked={(kind === "account" ? catalog.accounts : kind === "category" ? catalog.categories : catalog.departments).find(d => String(d.id) === editId)?.isActive ?? true} /> فعال</label>
         <button disabled={busy}>ذخیره</button>
       </form>
       <h3>واحدها</h3>{catalog.departments.map(d => <p key={d.id}>{d.id} · {d.name} · {d.isActive ? "فعال" : "غیرفعال"}</p>)}
@@ -166,12 +175,14 @@ export function Workspace({ account }: { account: Account }) {
     </section>}
     {!loading && !id && !(admin && route === "#admin") && <>
       <h2>صف تیکت ها</h2>
+      <label>جستجو<input value={query} maxLength={150} onChange={e => { setQuery(e.target.value); setPage(1); }} /></label>
+      <label>اولویت<select value={priority} onChange={e => { setPriority(e.target.value); setPage(1); }}><option value="">همه</option><option value="HIGH">زیاد</option><option value="NORMAL">عادی</option><option value="LOW">کم</option></select></label>
       <label>وضعیت<select value={filter} onChange={event => { setFilter(event.target.value); setPage(1); }}>
         <option value="">همه</option>{Object.entries(labels).map(([k,v]) => <option key={k} value={k}>{v}</option>)}
       </select></label>
       {list.length === 0 && <p>تیکتی وجود ندارد.</p>}
       <ul className="ticket-list">{list.map(t => <li key={t.publicId}>
-        <a href={`#work/${t.publicId}`}>{t.title}</a><small>{labels[t.status]} · {t.category.name}</small>
+        <a href={`#work/${t.publicId}`}>{t.title}</a><small>{labels[t.status]} · {t.category.name} · {t.department.name} · {({ HIGH:"زیاد", NORMAL:"عادی", LOW:"کم" } as Record<string,string>)[t.priority]}</small>
       </li>)}</ul>
       <button disabled={page <= 1} onClick={() => setPage(p => p - 1)}>قبلی</button>
       <button disabled={page * 20 >= total} onClick={() => setPage(p => p + 1)}>بعدی</button>

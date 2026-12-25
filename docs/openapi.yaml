@@ -162,6 +162,19 @@ paths:
       responses:
         '200':
           description: Page of tickets
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/WorkflowListItem'
+                  total:
+                    type: integer
+                  page:
+                    type: integer
         '401':
           description: Authentication required
       parameters:
@@ -205,6 +218,10 @@ paths:
       responses:
         '200':
           description: Ticket
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowDetail'
         '401':
           description: Authentication required
         '403':
@@ -222,6 +239,19 @@ paths:
       responses:
         '200':
           description: Attachment
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
         '401':
           description: Authentication required
         '403':
@@ -239,6 +269,13 @@ paths:
       responses:
         '200':
           description: Updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
         '401':
           description: Authentication required
         '403':
@@ -284,6 +321,23 @@ paths:
       responses:
         '200':
           description: Accounts, departments and categories
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  departments:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CatalogDepartment'
+                  categories:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CatalogCategory'
+                  accounts:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CatalogAccount'
         '401':
           description: Authentication required
         '403':
@@ -299,6 +353,13 @@ paths:
       responses:
         '200':
           description: Saved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
         '401':
           description: Authentication required
         '403':
@@ -561,3 +622,137 @@ components:
             type: array
             items:
               type: string
+    WorkflowDepartment:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+    WorkflowListItem:
+      type: object
+      properties:
+        publicId: &id006
+          type: string
+          format: uuid
+        title: &id007
+          type: string
+        status: &id008
+          type: string
+          enum:
+          - OPEN
+          - IN_PROGRESS
+          - WAITING_FOR_STUDENT
+          - RESOLVED
+          - CLOSED
+        priority: &id009
+          type: string
+          enum:
+          - LOW
+          - NORMAL
+          - HIGH
+        updatedAt: &id010
+          type: string
+          format: date-time
+        department: &id011
+          $ref: '#/components/schemas/WorkflowDepartment'
+        category:
+          type: object
+          properties:
+            name:
+              type: string
+    WorkflowDetail:
+      type: object
+      properties:
+        publicId: *id006
+        title: *id007
+        status: *id008
+        priority: *id009
+        updatedAt: *id010
+        department: *id011
+        category:
+          $ref: '#/components/schemas/WorkflowDepartment'
+        id:
+          type: integer
+        description:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        assigneeId:
+          type:
+          - integer
+          - 'null'
+        attachmentName:
+          type:
+          - string
+          - 'null'
+        messages:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              body:
+                type: string
+              createdAt:
+                type: string
+                format: date-time
+              author:
+                type: object
+                properties:
+                  role:
+                    type: string
+        events:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              kind:
+                type: string
+              oldStatus:
+                type:
+                - string
+                - 'null'
+              newStatus:
+                type:
+                - string
+                - 'null'
+              createdAt:
+                type: string
+                format: date-time
+    CatalogDepartment:
+      type: object
+      properties:
+        id: &id012
+          type: integer
+        name: &id013
+          type: string
+        isActive: &id014
+          type: boolean
+    CatalogCategory:
+      type: object
+      properties:
+        id: *id012
+        name: *id013
+        isActive: *id014
+        departmentId:
+          type: integer
+    CatalogAccount:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        role:
+          type: string
+        departmentId:
+          type:
+          - integer
+          - 'null'
+        isActive:
+          type: boolean

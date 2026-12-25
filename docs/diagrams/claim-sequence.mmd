@@ -1,0 +1,18 @@
+sequenceDiagram
+    actor Agent
+    participant UI as React
+    participant API as Express
+    participant DB as MySQL
+    Agent->>UI: Claim ticket
+    UI->>API: POST actions + CSRF
+    API->>DB: Verify active account
+    API->>DB: Begin and lock ticket
+    alt Open and in agent department
+        API->>DB: Update assignee and status
+        API->>DB: Insert event and commit
+        API-->>UI: 200
+        UI->>API: Refresh detail
+    else Already claimed or outside scope
+        API->>DB: Rollback
+        API-->>UI: 409 or 404
+    end

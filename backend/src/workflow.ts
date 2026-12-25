@@ -160,7 +160,7 @@ export function workflowRouter(db: PrismaClient) {
     const data = input.data;
     await db.$transaction(async tx => {
       if (data.kind === "department") {
-        if (data.id && !data.active && await tx.ticket.count({ where: { departmentId: data.id, status: { in: ["OPEN", "IN_PROGRESS", "WAITING_FOR_STUDENT"] } } })) conflict();
+        if (data.id && !data.active && await tx.ticket.count({ where: { departmentId: data.id, status: { in: ["OPEN", "IN_PROGRESS", "WAITING_FOR_STUDENT", "RESOLVED"] } } })) conflict();
         const values = { name: data.name, isActive: data.active };
         if (data.id) await tx.department.update({ where: { id: data.id }, data: values });
         else await tx.department.create({ data: values });
@@ -170,9 +170,10 @@ export function workflowRouter(db: PrismaClient) {
         if (data.id) await tx.category.update({ where: { id: data.id }, data: values });
         else await tx.category.create({ data: values });
       } else {
+        if (data.id === (res.locals.actor as Actor).id && (!data.active || data.role !== "ADMIN")) conflict();
         if (data.role === "SUPPORT_AGENT" && !data.department_id) conflict();
         if (data.department_id && !await tx.department.findFirst({ where: { id: data.department_id, isActive: true } })) conflict();
-        if (data.id && await tx.ticket.count({ where: { assigneeId: data.id, status: { in: ["IN_PROGRESS", "WAITING_FOR_STUDENT"] } } })) conflict();
+        if (data.id && await tx.ticket.count({ where: { assigneeId: data.id, status: { in: ["IN_PROGRESS", "WAITING_FOR_STUDENT", "RESOLVED"] } } })) conflict();
         const values = { username: data.username, role: data.role, departmentId: data.department_id, isActive: data.active };
         if (data.id) await tx.account.update({ where: { id: data.id }, data: { ...values, ...(data.password && { passwordHash: await hash(data.password) }) } });
         else {
@@ -185,6 +186,8 @@ export function workflowRouter(db: PrismaClient) {
   });
   router.use((error: unknown, _req: import("express").Request, res: import("express").Response, next: import("express").NextFunction) => {
     if (error instanceof Problem) res.status(error.status).json({ code: error.code, detail: error.message });
+    else if (error && typeof error === "object" && "code" in error && error.code === "P2002") res.status(409).json({ code: "conflict", detail: "این رکورد تکراری است." });
+    else if (error && typeof error === "object" && "code" in error && error.code === "P2025") res.status(404).json({ code: "not_found", detail: "رکورد پیدا نشد." });
     else next(error);
   });
   return router;

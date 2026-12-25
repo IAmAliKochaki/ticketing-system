@@ -55,3 +55,10 @@ npm run dev:web
 پیوست اختیاری تا ۲ مگابایت با قالب PDF، PNG و JPEG پشتیبانی می شود. دانلود به نشست مجاز نیاز دارد. نقش ها، اولویت و وضعیت در سرور کنترل می شوند.
 
 [گزارش اسپرینت سوم](docs/sprint-reports/sprint-3.md) · [گزارش آزمون](docs/test-report.md) · [طرح فیگما](https://www.figma.com/design/DaVLAhXEEvw6MzHz5RmZzS?node-id=0-1)
+
+## مستندات نسخه نهایی
+
+- [طرح تکمیلی رابط](docs/workflow-wireframe.html)
+- [ERD نهایی قابل ویرایش](docs/diagrams/erd-final.drawio) و [نمای SVG](docs/diagrams/erd-final.svg)
+- [گردش وضعیت](docs/diagrams/workflow.mmd) و [توالی پذیرش](docs/diagrams/claim-sequence.mmd)
+- [ماتریس تحویل و برنامه راه اندازی](docs/sprint-reports/final-checklist.md)

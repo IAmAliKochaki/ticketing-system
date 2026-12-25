@@ -52,6 +52,30 @@ test("workflow enforces department scope, exclusive claims and the student resol
     await act(student, "close").expect(200);
     await act(student, "message", { body: "late" }).expect(409);
     await act(admin, "assign", { department_id: 1 }).expect(409);
+    const catalogPath = "/api/v1/workflow/admin/catalog/";
+    await student.agent.get(catalogPath).expect(403);
+    const catalog = (await admin.agent.get(catalogPath).expect(200)).body;
+    const target = catalog.departments.find((d: { name: string }) => d.name.includes("فناوری"));
+    assert.ok(target);
+    const created2 = await student.agent.post("/api/v1/tickets/").set("X-CSRF-Token", student.token)
+      .send({ title, description: "ارجاع آزمایشی", category_id: category.id }).expect(201);
+    const path2 = "/api/v1/workflow/tickets/" + created2.body.public_id + "/";
+    await first.agent.post(path2 + "actions/").set("X-CSRF-Token", first.token).send({ action: "claim" }).expect(200);
+    await admin.agent.post(path2 + "actions/").set("X-CSRF-Token", admin.token)
+      .send({ action: "assign", department_id: target.id }).expect(200);
+    await first.agent.get(path2).expect(404);
+    const transferred = (await outside.agent.get(path2).expect(200)).body;
+    assert.equal(transferred.assigneeId, null);
+    assert.equal(transferred.status, "OPEN");
+    assert.equal(transferred.department.id, target.id);
+    assert.ok(transferred.events.some((e: { kind: string }) => e.kind === "assign"));
+    await student.agent.get(path2).expect(200);
+    const invalid = { kind: "department", name: target.name, active: true };
+    await admin.agent.post(catalogPath).set("X-CSRF-Token", admin.token).send(invalid).expect(409);
+    await outside.agent.post(catalogPath).set("X-CSRF-Token", outside.token).send(invalid).expect(403);
+    await admin.agent.post(catalogPath).set("X-CSRF-Token", admin.token)
+      .send({ ...invalid, id: target.id, active: false }).expect(409);
+
   } finally {
     await db.ticketMessage.deleteMany({ where: { ticket: { title } } });
     await db.ticketEvent.deleteMany({ where: { ticket: { title } } });

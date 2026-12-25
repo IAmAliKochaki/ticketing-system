@@ -24,3 +24,7 @@
 - جدول فنی نشست Express در migration تعریف می‌شود و کلید نشست و زمان انقضا را نگه می‌دارد. مسیر ورود شناسهٔ نشست را عوض می‌کند و خروج نشست را حذف می‌کند. تست‌ها از پایگاه مجزا استفاده می‌کنند.
 
 برای باز کردن فایل، در Draw.io از **File → Open From → Device** استفاده کنید.
+
+## نمودارهای نهایی قابل استفاده
+
+[Mermaid](diagrams/erd-final.mmd) · [Draw.io](diagrams/erd-final.drawio) · [SVG](diagrams/erd-final.svg). نسخه های پیشین فقط سند تاریخی اند. old_department_id و new_department_id در رویداد مقادیر تاریخی بدون FK هستند. نشست نیز FK مستقیم ندارد.

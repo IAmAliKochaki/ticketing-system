@@ -19,3 +19,16 @@
 ```
 
 درخواست‌های حساب‌محور سیاست `Cache-Control: private, no-store` خواهند داشت. APIهای کارشناس و مدیریت در مرحلهٔ تکمیل هسته به قرارداد افزوده می‌شوند.
+
+## قرارداد نهایی گردش و مدیریت
+
+| روش و مسیر | نقش / رفتار |
+|---|---|
+| GET /workflow/tickets/ | فهرست مجاز، فیلتر status و priority و q، صفحه بندی |
+| GET /workflow/tickets/{id}/ | جزئیات، پیام و رویداد در دامنه نقش |
+| GET /workflow/tickets/{id}/attachment/ | دانلود خصوصی با مجوز مشاهده |
+| POST /workflow/tickets/{id}/actions/ | claim، wait، resolve، close، reopen، assign، message طبق نقش و وضعیت |
+| GET /workflow/admin/catalog/ | مدیر، واحدها و دسته ها و حساب ها بدون هش رمز |
+| POST /workflow/admin/catalog/ | مدیر، ایجاد یا ویرایش با kind و id اختیاری |
+
+تمام POSTها به CSRF نیاز دارند. خطاهای ۴۰۰ ورودی، ۴۰۱ نشست، ۴۰۳ مجوز، ۴۰۴ محدوده دید یا رکورد و ۴۰۹ تعارض وضعیت یا رکورد تکراری هستند. Swagger قرارداد قابل اجرا را ارائه می کند.

@@ -5,7 +5,7 @@ import { Workspace } from "./workspace";
 import { StudentTickets } from "./student-tickets";
 import "./style.css";
 
-type Account = { username: string; role: string };
+type Account = { id: number; username: string; role: string };
 
 function App() {
   const [account, setAccount] = useState<Account | null>(null);
