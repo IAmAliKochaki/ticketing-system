@@ -163,7 +163,7 @@ export function Workspace({ account }: { account: Account }) {
         <label>نوع رکورد<select name="kind" value={kind} onChange={e => { setKind(e.target.value); setEditId(""); }}><option value="department">واحد</option><option value="category">دسته</option><option value="account">حساب</option></select></label>
         <label>رکورد<select name="id" value={editId} onChange={e => setEditId(e.target.value)}><option value="">ایجاد جدید</option>{(kind === "department" ? catalog.departments : kind === "category" ? catalog.categories : catalog.accounts).map(d => <option key={d.id} value={d.id}>{"name" in d ? d.name : d.username}</option>)}</select></label>
         <label>نام یا شناسه کاربری<input key={kind+editId} name="name" required maxLength={150} defaultValue={kind === "account" ? catalog.accounts.find(d => String(d.id) === editId)?.username : (kind === "category" ? catalog.categories : catalog.departments).find(d => String(d.id) === editId)?.name} /></label>
-        {kind !== "department" && <label>واحد<select key={kind+editId} name="department" defaultValue={(kind === "account" ? catalog.accounts : catalog.categories).find(d => String(d.id) === editId)?.departmentId ?? ""}><option value="">بدون واحد</option>{catalog.departments.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}</select></label>}
+        {kind !== "department" && <label>واحد<select aria-label="واحد" key={kind+editId} name="department" defaultValue={(kind === "account" ? catalog.accounts : catalog.categories).find(d => String(d.id) === editId)?.departmentId ?? ""}><option value="">بدون واحد</option>{catalog.departments.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}</select></label>}
         {kind === "account" && <><label>نقش<select key={editId} name="role" defaultValue={catalog.accounts.find(d => String(d.id) === editId)?.role ?? "STUDENT"}><option value="STUDENT">دانشجو</option><option value="SUPPORT_AGENT">کارشناس</option><option value="ADMIN">مدیر</option></select></label>
         <label>رمز حساب جدید<input name="password" type="password" minLength={12} autoComplete="new-password" required={!editId} /></label></>}
         <label><input name="active" type="checkbox" key={kind+editId} defaultChecked={(kind === "account" ? catalog.accounts : kind === "category" ? catalog.categories : catalog.departments).find(d => String(d.id) === editId)?.isActive ?? true} /> فعال</label>
@@ -173,19 +173,19 @@ export function Workspace({ account }: { account: Account }) {
       <h3>دسته ها</h3>{catalog.categories.map(d => <p key={d.id}>{d.id} · {d.name}</p>)}
       <h3>حساب ها</h3>{catalog.accounts.map(d => <p key={d.id}>{d.id} · {d.username} · {d.role}</p>)}
     </section>}
-    {!loading && !id && !(admin && route === "#admin") && <>
+    {!id && !(admin && route === "#admin") && <>
       <h2>صف تیکت ها</h2>
       <label>جستجو<input value={query} maxLength={150} onChange={e => { setQuery(e.target.value); setPage(1); }} /></label>
       <label>اولویت<select value={priority} onChange={e => { setPriority(e.target.value); setPage(1); }}><option value="">همه</option><option value="HIGH">زیاد</option><option value="NORMAL">عادی</option><option value="LOW">کم</option></select></label>
       <label>وضعیت<select value={filter} onChange={event => { setFilter(event.target.value); setPage(1); }}>
         <option value="">همه</option>{Object.entries(labels).map(([k,v]) => <option key={k} value={k}>{v}</option>)}
       </select></label>
-      {list.length === 0 && <p>تیکتی وجود ندارد.</p>}
-      <ul className="ticket-list">{list.map(t => <li key={t.publicId}>
+      {!loading && list.length === 0 && <p>تیکتی وجود ندارد.</p>}
+      <ul className="ticket-list">{!loading && list.map(t => <li key={t.publicId}>
         <a href={`#work/${t.publicId}`}>{t.title}</a><small>{labels[t.status]} · {t.category.name} · {t.department.name} · {({ HIGH:"زیاد", NORMAL:"عادی", LOW:"کم" } as Record<string,string>)[t.priority]}</small>
       </li>)}</ul>
-      <button disabled={page <= 1} onClick={() => setPage(p => p - 1)}>قبلی</button>
-      <button disabled={page * 20 >= total} onClick={() => setPage(p => p + 1)}>بعدی</button>
+      <button disabled={loading || page <= 1} onClick={() => setPage(p => p - 1)}>قبلی</button>
+      <button disabled={loading || page * 20 >= total} onClick={() => setPage(p => p + 1)}>بعدی</button>
     </>}
     <button disabled={busy} onClick={() => refresh(v => v + 1)}>تازه سازی</button>
   </section>;
